@@ -1,0 +1,23 @@
+{{- $lines := slice "BEGIN:VCALENDAR" "VERSION:2.0" "PRODID:-//Don Huang//MAFS 6010H Winter 2026-27//EN" "CALSCALE:GREGORIAN" "X-WR-CALNAME:MAFS 6010H Winter 2026-27" -}}
+{{- $format := "20060102T150405Z" -}}
+{{- $stamp := now.UTC.Format $format -}}
+{{- range . -}}
+  {{- $start := time.AsTime (printf "%sT%s:00+08:00" .date .start) -}}
+  {{- $end := time.AsTime (printf "%sT%s:00+08:00" .date .end) -}}
+  {{- $room := .room -}}
+  {{- if eq $room "Rm 2464" -}}
+    {{- $room = printf "%s, Lift 25–26 (122)" $room -}}
+  {{- end -}}
+  {{- $lines = $lines | append
+    "BEGIN:VEVENT"
+    (printf "UID:mafs6010h-2026-27-%s@don-huang.github.io" (.title | urlize))
+    (printf "DTSTAMP:%s" $stamp)
+    (printf "DTSTART:%s" ($start.UTC.Format $format))
+    (printf "DTEND:%s" ($end.UTC.Format $format))
+    (printf "SUMMARY:MAFS 6010H – %s" .title)
+    (printf "LOCATION:%s" (replace $room "," "\\,"))
+    "END:VEVENT"
+  -}}
+{{- end -}}
+{{- $lines = $lines | append "END:VCALENDAR" -}}
+{{- return (printf "%s\r\n" (delimit $lines "\r\n")) -}}

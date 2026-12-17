@@ -76,3 +76,7 @@ Desktop.ini
 *.log
 npm-debug.log*
 source_materials/
+
+# Only the compiled course syllabus is intended for the website.
+static/20261218/MAFS6010H_Syllabus_2026-27.*
+!static/20261218/MAFS6010H_Syllabus_2026-27.pdf

@@ -33,6 +33,8 @@ tags:
 featured: true
 
 links:
+  - name: Course Website
+    url: /mafs6010h/
   - name: Orientation Deck
     url: /20260903/HKUST_MSc_in_Financial_Mathematics_Orientation_Deck.pdf
 
@@ -43,7 +45,7 @@ projects: []
 
 ## About the Course
 
-**MAFS6010H Quantitative Investment Systems: Data, AI, Portfolio Engineering and Execution** (Winter 2026-27, Jan 2027) is taught by Dr. Don Huang at HKUST. The course equips students with a practical and systematic understanding of how mathematical, statistical, and computational models are transformed into real-world investment decisions in modern asset management. Rather than treating quantitative investing as a collection of isolated techniques, the course follows the complete investment decision chain:
+**MAFS6010H Quantitative Investment Systems: Data, AI, Portfolio Engineering and Execution** ([Winter 2026–27](/mafs6010h/#schedule)) is taught by Dr. Don Huang at HKUST. The course equips students with a practical and systematic understanding of how mathematical, statistical, and computational models are transformed into real-world investment decisions in modern asset management. Rather than treating quantitative investing as a collection of isolated techniques, the course follows the complete investment decision chain:
 
 **Information → model → forecast → portfolio → trade → monitoring and validation.**
 
