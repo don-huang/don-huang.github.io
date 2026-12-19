@@ -23,7 +23,9 @@ mounts:
     target: layouts
   - source: assets
     target: assets
-  # Keep the syllabus source and XeLaTeX build products out of the public site.
+  # Never publish local course originals, even during a local preview.
   - source: static
     target: static
-    excludeFiles: '20261218/MAFS6010H_Syllabus_2026-27.{tex,aux,log,out,synctex.gz}'
+    excludeFiles: ['20261218/**', 'mafs6010h/**']
+  - source: static/mafs6010h/fonts
+    target: static/mafs6010h/fonts

@@ -1,14 +1,23 @@
-{{- $course := site.Data.mafs6010h -}}
-{{- $sessions := .Params.sessions -}}
 {{- $art := (resources.Get "mafs6010h/clear-water-bay.png").Process "webp q88" -}}
 {{- $mark := resources.Get "mafs6010h/mark.svg" -}}
-{{- $calendar := resources.FromString "mafs6010h/MAFS6010H.ics" (partial "mafs6010h/calendar.html" $sessions) -}}
+{{- $payload := resources.Get "mafs6010h/page.bin" | fingerprint -}}
+{{- range resources.Match "mafs6010h/secure/*.bin" }}{{ .Publish }}{{ end -}}
+{{- /* Retire old unprotected URLs while keeping shared bookmarks usable. */ -}}
+{{- range $path, $section := dict
+  "mafs6010h/20261220/ch01_en.pdf" "week-1"
+  "mafs6010h/20261220/ch02_en.pdf" "week-1"
+  "20261218/MAFS6010H_Syllabus_2026-27.pdf" "outline"
+  "mafs6010h/MAFS6010H.ics" "schedule" -}}
+  {{- $redirect := printf `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/mafs6010h/#%s"><title>MAFS 6010H</title><a href="/mafs6010h/#%s">Open MAFS 6010H</a>` $section $section -}}
+  {{- (resources.FromString (printf "%s/index.html" $path) $redirect).Publish -}}
+{{- end -}}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ .Title }} | HKUST Winter 2026–27</title>
+  <meta name="robots" content="noindex, noarchive">
   <meta name="description" content="{{ .Summary }}">
   <link rel="canonical" href="{{ .Permalink }}">
   <meta property="og:title" content="{{ .Title }}">
@@ -19,16 +28,18 @@
   {{ with resources.Get "mafs6010h/course.css" | minify | fingerprint }}
     <link rel="stylesheet" href="{{ .RelPermalink }}">
   {{ end }}
-  {{ with resources.Get "mafs6010h/course.js" | minify | fingerprint }}
-    <script defer src="{{ .RelPermalink }}"></script>
+  {{ $app := resources.Get "mafs6010h/course.js" | minify | fingerprint }}
+  {{ with resources.Get "mafs6010h/access.js" | minify | fingerprint }}
+    <script defer src="{{ .RelPermalink }}" data-payload="{{ $payload.RelPermalink }}" data-app="{{ $app.RelPermalink }}"></script>
   {{ end }}
 </head>
 <body id="overview">
-  <a class="skip" href="#materials">Skip to weekly materials</a>
+  <a hidden class="skip" href="#materials">Skip to weekly materials</a>
   <header>
     <div class="wrap bar">
       <a class="brand" href="#overview"><img src="{{ $mark.RelPermalink }}" width="42" height="38" alt="">MAFS 6010H</a>
-      <nav id="navigation" aria-label="Course">
+      <a class="back" href="/events/">Courses &amp; talks</a>
+      <nav hidden id="navigation" aria-label="Course">
         <a href="#overview" aria-current="location">Overview</a>
         <a href="#materials">Materials</a>
         <a href="#announcements">Announcements</a>
@@ -36,7 +47,10 @@
         <a href="#schedule">Schedule</a>
         <a href="#outline">Outline</a>
       </nav>
-      <a class="syllabus" href="{{ .Params.syllabus }}" download aria-label="Download course syllabus (PDF)">{{ partial "mafs6010h/icon.html" "download" }} Syllabus</a>
+      <a hidden class="syllabus" download aria-label="Download course syllabus (PDF)">{{ partial "mafs6010h/icon.html" "download" }} Syllabus</a>
+      <button type="button" id="lock" hidden title="Lock course" aria-label="Lock course">
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></svg>
+      </button>
       <button class="menu" aria-label="Course menu" aria-controls="navigation" aria-expanded="false" hidden>
         {{ partial "mafs6010h/icon.html" "menu" }}{{ partial "mafs6010h/icon.html" "close" }}
       </button>
@@ -57,101 +71,25 @@
       </div>
     </div>
 
-    <div class="wrap content">
-      <div class="board">
-        <section id="materials" aria-labelledby="materials-title">
-          <div class="heading">
-            <h2 id="materials-title">Weekly materials</h2>
-            <button id="expand" class="action" hidden><span>Expand all</span>{{ partial "mafs6010h/icon.html" "expand" }}</button>
-          </div>
-          {{ $first := time.AsTime (index $sessions 0).date }}
-          {{ range $course.weeks }}
-            {{ $start := $first.AddDate 0 0 (mul (sub .number 1) 7) }}
-            {{ partial "mafs6010h/week.html" (dict "week" . "start" $start "sessions" (where $sessions "week" .number)) }}
-          {{ end }}
-          <p class="zone">Hong Kong time (UTC+8) <a href="#schedule">Full schedule →</a></p>
-        </section>
-
-        <aside>
-          <section id="announcements" aria-labelledby="news-title">
-            <div class="heading">
-              <h2 id="news-title">{{ partial "mafs6010h/icon.html" "megaphone" }}Announcements</h2>
+    <div id="course-content">
+      <section class="access" aria-labelledby="access-title">
+        <h2 id="access-title">Course access</h2>
+        <p>Enter the course password to view materials and announcements.</p>
+        <form id="unlock" hidden>
+          <label for="course-password">Course password</label>
+          <div class="entry">
+            <div class="field">
+              <input id="course-password" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false">
+              <button id="reveal" type="button" aria-controls="course-password">Show</button>
             </div>
-            {{ range $course.announcements }}
-              <article>
-                <time datetime="{{ .date }}">{{ time.Format "Jan 2, 2006" .date }}</time>
-                <h3>{{ .title }}</h3>
-                <div>{{ .text | markdownify }}</div>
-              </article>
-            {{ else }}
-              <p>No announcements yet.</p>
-            {{ end }}
-            <button class="action" id="more" hidden>Show all announcements</button>
-          </section>
-
-          <section id="assessment" aria-labelledby="assessment-title">
-            <div class="heading">
-              <h2 id="assessment-title">Assessment</h2>
-            </div>
-            <div class="component">
-              <b>Homework</b><strong>10%</strong>
-              <p>See each assignment for its deadline.</p>
-            </div>
-            {{ range where $sessions "weight" "gt" 0 }}
-              <div class="component">
-                <b>{{ .component | default .title }}</b><strong>{{ .weight }}%</strong>
-                <p>{{ time.Format "Mon, Jan 2" .date }} · {{ .start }}–{{ .end }}<br>{{ .room }}</p>
-              </div>
-            {{ end }}
-            <p class="policy">The exam and presentation are in person. All group members are expected to attend the presentation.</p>
-          </section>
-        </aside>
-      </div>
-
-      <section class="lower" id="schedule" aria-labelledby="schedule-title">
-        <div class="heading">
-          <h2 id="schedule-title">Class schedule</h2>
-          <a class="action" href="{{ $calendar.RelPermalink }}" download>{{ partial "mafs6010h/icon.html" "calendar" }}Add to calendar</a>
-        </div>
-        <p>All times are Hong Kong time (UTC+8). For Rm 2464, take Lift 25–26 (122).</p>
-        <table>
-          <thead><tr><th>Date</th><th>Time</th><th>Session</th><th>Venue</th><th>Materials</th></tr></thead>
-          <tbody>
-            {{ range $sessions }}
-              <tr {{ if .weight }}class="assessment"{{ end }}>
-                <th scope="row"><time datetime="{{ .date }}">{{ time.Format "Mon, Jan 2, 2006" .date }}</time></th>
-                <td>{{ .start }}–{{ .end }}</td>
-                <td>{{ .title }}</td>
-                <td>{{ .room }}</td>
-                <td>{{ with .week }}<a href="#week-{{ . }}">Week {{ . }}{{ partial "mafs6010h/icon.html" "arrow" }}</a>{{ else }}<a href="#assessment">Assessment{{ partial "mafs6010h/icon.html" "arrow" }}</a>{{ end }}</td>
-              </tr>
-            {{ end }}
-          </tbody>
-        </table>
-        <p class="note">Lectures are hybrid and recorded. In-person participation is encouraged. Lecture attendance is ungraded. The time on 14 February covers the full presentation session.</p>
-      </section>
-
-      <section class="lower" id="outline" aria-labelledby="outline-title">
-        <div class="heading"><h2 id="outline-title">Course outline</h2></div>
-        <div class="outline-grid">
-          <div>
-            {{ .Content }}
-            <h3>Preparation</h3>
-            <p>Review calculus, linear algebra, probability, statistical inference, covariance matrices and linear regression. Familiarity with portfolio returns, time series and numerical computing in Python will help.</p>
-            <p>Allow time outside class for derivations, empirical work and the final project.</p>
-            <a class="action" href="{{ .Params.syllabus }}">Read the syllabus (PDF){{ partial "mafs6010h/icon.html" "arrow" }}</a>
+            <button type="submit">Unlock course {{ partial "mafs6010h/icon.html" "arrow" }}</button>
           </div>
-          <div class="topics">
-            {{ range $i, $topic := .Params.topics }}
-              <details>
-                <summary><span>{{ printf "%02d" (add $i 1) }}</span>{{ .title }}{{ partial "mafs6010h/icon.html" "chevron" }}</summary>
-                <p>{{ .text }}</p>
-              </details>
-            {{ end }}
-          </div>
-        </div>
+        </form>
+        <noscript>Enable JavaScript to unlock this course.</noscript>
+        <p id="access-status" role="status"></p>
       </section>
     </div>
+    <p id="file-status" hidden role="status"></p>
   </main>
 
   <footer>

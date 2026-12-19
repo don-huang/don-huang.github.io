@@ -27,10 +27,8 @@
           {{ if not (reflect.IsSlice $links) }}{{ $links = slice (dict "url" $links) }}{{ end }}
           {{ range $links }}
             {{ $url := .url | default "" }}
-            {{ if hasPrefix $url "/" }}
-              {{ if not (fileExists (path.Join "static" $url)) }}{{ errorf "Week %d %s file missing: %s" $week.number $label $url }}{{ end }}
-            {{ else if not (hasPrefix $url "https://") }}
-              {{ errorf "Week %d %s needs a /path or https URL: %s" $week.number $label $url }}
+            {{ if not (or (hasPrefix $url "/mafs6010h/") (hasPrefix $url "https://")) }}
+              {{ errorf "Week %d %s needs a /mafs6010h/ path or https URL" $week.number $label }}
             {{ end }}
             <a class="resource" href="{{ $url }}">{{ partial "mafs6010h/icon.html" $key }}{{ $label }}{{ with .title }} · {{ . }}{{ end }}</a>
           {{ end }}

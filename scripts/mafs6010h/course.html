@@ -1,0 +1,98 @@
+{{- $course := site.Data.mafs6010h -}}
+{{- $sessions := .Params.sessions -}}
+{{- $calendar := resources.FromString "mafs6010h/MAFS6010H.ics" (partial "mafs6010h/calendar.html" $sessions) -}}
+    <div class="wrap content" data-syllabus="{{ .Params.syllabus }}">
+      <div class="board">
+        <section id="materials" aria-labelledby="materials-title">
+          <div class="heading">
+            <h2 id="materials-title">Weekly materials</h2>
+            <button id="expand" class="action" hidden><span>Expand all</span>{{ partial "mafs6010h/icon.html" "expand" }}</button>
+          </div>
+          {{ $first := time.AsTime (index $sessions 0).date }}
+          {{ range $course.weeks }}
+            {{ $start := $first.AddDate 0 0 (mul (sub .number 1) 7) }}
+            {{ partial "mafs6010h/week.html" (dict "week" . "start" $start "sessions" (where $sessions "week" .number)) }}
+          {{ end }}
+          <p class="zone">Hong Kong time (UTC+8) <a href="#schedule">Full schedule →</a></p>
+        </section>
+
+        <aside>
+          <section id="announcements" aria-labelledby="news-title">
+            <div class="heading">
+              <h2 id="news-title">{{ partial "mafs6010h/icon.html" "megaphone" }}Announcements</h2>
+            </div>
+            {{ range $course.announcements }}
+              <article>
+                <time datetime="{{ .date }}">{{ time.Format "Jan 2, 2006" .date }}</time>
+                <h3>{{ .title }}</h3>
+                <div>{{ .text | markdownify }}</div>
+              </article>
+            {{ else }}
+              <p>No announcements yet.</p>
+            {{ end }}
+            <button class="action" id="more" hidden>Show all announcements</button>
+          </section>
+
+          <section id="assessment" aria-labelledby="assessment-title">
+            <div class="heading">
+              <h2 id="assessment-title">Assessment</h2>
+            </div>
+            <div class="component">
+              <b>Homework</b><strong>10%</strong>
+              <p>See each assignment for its deadline.</p>
+            </div>
+            {{ range where $sessions "weight" "gt" 0 }}
+              <div class="component">
+                <b>{{ .component | default .title }}</b><strong>{{ .weight }}%</strong>
+                <p>{{ time.Format "Mon, Jan 2" .date }} · {{ .start }}–{{ .end }}<br>{{ .room }}</p>
+              </div>
+            {{ end }}
+            <p class="policy">The exam and presentation are in person. All group members are expected to attend the presentation.</p>
+          </section>
+        </aside>
+      </div>
+
+      <section class="lower" id="schedule" aria-labelledby="schedule-title">
+        <div class="heading">
+          <h2 id="schedule-title">Class schedule</h2>
+          <a class="action" href="{{ $calendar.RelPermalink }}" download>{{ partial "mafs6010h/icon.html" "calendar" }}Add to calendar</a>
+        </div>
+        <p>All times are Hong Kong time (UTC+8). For Rm 2464, take Lift 25–26 (122).</p>
+        <table>
+          <thead><tr><th>Date</th><th>Time</th><th>Session</th><th>Venue</th><th>Materials</th></tr></thead>
+          <tbody>
+            {{ range $sessions }}
+              <tr {{ if .weight }}class="assessment"{{ end }}>
+                <th scope="row"><time datetime="{{ .date }}">{{ time.Format "Mon, Jan 2, 2006" .date }}</time></th>
+                <td>{{ .start }}–{{ .end }}</td>
+                <td>{{ .title }}</td>
+                <td>{{ .room }}</td>
+                <td>{{ with .week }}<a href="#week-{{ . }}">Week {{ . }}{{ partial "mafs6010h/icon.html" "arrow" }}</a>{{ else }}<a href="#assessment">Assessment{{ partial "mafs6010h/icon.html" "arrow" }}</a>{{ end }}</td>
+              </tr>
+            {{ end }}
+          </tbody>
+        </table>
+        <p class="note">Lectures are hybrid and recorded. In-person participation is encouraged. Lecture attendance is ungraded. The time on 14 February covers the full presentation session.</p>
+      </section>
+
+      <section class="lower" id="outline" aria-labelledby="outline-title">
+        <div class="heading"><h2 id="outline-title">Course outline</h2></div>
+        <div class="outline-grid">
+          <div>
+            {{ .Content }}
+            <h3>Preparation</h3>
+            <p>Review calculus, linear algebra, probability, statistical inference, covariance matrices and linear regression. Familiarity with portfolio returns, time series and numerical computing in Python will help.</p>
+            <p>Allow time outside class for derivations, empirical work and the final project.</p>
+            <a class="action" href="{{ .Params.syllabus }}">Read the syllabus (PDF){{ partial "mafs6010h/icon.html" "arrow" }}</a>
+          </div>
+          <div class="topics">
+            {{ range $i, $topic := .Params.topics }}
+              <details>
+                <summary><span>{{ printf "%02d" (add $i 1) }}</span>{{ .title }}{{ partial "mafs6010h/icon.html" "chevron" }}</summary>
+                <p>{{ .text }}</p>
+              </details>
+            {{ end }}
+          </div>
+        </div>
+      </section>
+    </div>
