@@ -15,6 +15,10 @@ announcements:
 weeks:
   - number: 1
     slides:
+      - title: Lecture 1 · Chapter 1 — Introduction
+        url: /mafs6010h/20261220/ch01_en.pdf
+      - title: Lecture 1 · Chapter 2 — From a Prediction Record to a Portfolio Backtest
+        url: /mafs6010h/20261220/ch02_en.pdf
     notes:
     homework:
     solutions:
